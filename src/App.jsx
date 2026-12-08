@@ -1,8 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function App() {
-  const [tasks, setTasks] = useState([]);
+  const [tasks, setTasks] = useState(() => {
+    const saved = localStorage.getItem("tasks");
+    return saved ? JSON.parse(saved) : [];
+  });
+
   const [text, setText] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }, [tasks]);
 
   function addTask() {
     if (!text.trim()) return;
@@ -24,9 +32,9 @@ function App() {
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="اكتب تاسك"
+        placeholder="Add a task..."
       />
-      <button onClick={addTask}>إضافة</button>
+      <button onClick={addTask}>Add</button>
       <ul>
         {tasks.map((t) => (
           <li key={t.id}>
@@ -39,7 +47,7 @@ function App() {
             >
               {t.text}
             </span>
-            <button onClick={() => deleteTask(t.id)}>حذف</button>
+            <button onClick={() => deleteTask(t.id)}>x</button>
           </li>
         ))}
       </ul>
