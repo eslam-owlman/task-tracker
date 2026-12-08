@@ -7,6 +7,7 @@ function App() {
   });
 
   const [text, setText] = useState("");
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -26,17 +27,38 @@ function App() {
     setTasks(tasks.filter((t) => t.id !== id));
   }
 
+  const remaining = tasks.filter((t) => !t.done).length;
+
+  const visible =
+    filter === "all"
+      ? tasks
+      : filter === "done"
+        ? tasks.filter((t) => t.done)
+        : tasks.filter((t) => !t.done);
+
   return (
     <div>
       <h1>Task Tracker</h1>
+
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="Add a task..."
       />
       <button onClick={addTask}>Add</button>
+
+      <p>
+        {remaining} left of {tasks.length}
+      </p>
+
+      <div>
+        <button onClick={() => setFilter("all")}>All</button>
+        <button onClick={() => setFilter("active")}>Active</button>
+        <button onClick={() => setFilter("done")}>Done</button>
+      </div>
+
       <ul>
-        {tasks.map((t) => (
+        {visible.map((t) => (
           <li key={t.id}>
             <span
               onClick={() => toggleTask(t.id)}
